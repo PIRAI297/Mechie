@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mechanical Engineering Assistant - Gearhead Guru</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        // New primary color: Vibrant Emerald Green
+                        'primary-color': '#10b981', 
+                        'secondary-gray': '#f3f4f6',
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom scrollbar for a polished look */
+        #chat-history::-webkit-scrollbar {
+            width: 8px;
+        }
+        #chat-history::-webkit-scrollbar-thumb {
+            background-color: #34d399; /* Light green scrollbar */
+            border-radius: 4px;
+        }
+        .user-bubble {
+            /* Brighter blue for the user */
+            background-color: #60a5fa; 
+            color: white;
+            /* Bubbly shape: rounded top-right is smaller */
+            border-radius: 1.5rem 1.5rem 0.5rem 1.5rem; 
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+        .bot-bubble {
+            /* Light yellow/cream for the bot (friendly) */
+            background-color: #fef3c7; 
+            color: #1f2937;
+            /* Bubbly shape: rounded top-left is smaller */
+            border-radius: 1.5rem 1.5rem 1.5rem 0.5rem; 
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+    </style>
+</head>
+<body class="bg-gray-100 flex items-center justify-center min-h-screen p-4 font-sans">
+
+    <div class="w-full max-w-lg bg-white shadow-2xl rounded-3xl flex flex-col h-[85vh] overflow-hidden">
+
+        <!-- Header - Attractive Gradient -->
+        <header class="p-4 bg-gradient-to-r from-primary-color to-emerald-400 text-white rounded-t-3xl shadow-lg">
+            <h1 class="text-3xl font-extrabold flex items-center space-x-2">
+                🔧 Gearhead Guru!
+            </h1>
+            <p class="text-sm opacity-90">ME Study Buddy & Calculator (100+ Topics!)</p>
+        </header>
+
+        <!-- Chat History -->
+        <div id="chat-history" class="flex-grow p-4 space-y-4 overflow-y-auto">
+            <!-- Initial Bot Message -->
+            <div class="flex justify-start">
+                <div class="max-w-xs md:max-w-md p-3 bot-bubble shadow-md">
+                    <p>Hey, I'm the Gearhead Guru, a knowledge engine and calculator! Ask me about **Otto Cycle**, **Poisson's Ratio**, or solve **10 * 5**!</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Input Area -->
+        <div class="p-4 border-t border-gray-200">
+            <div class="flex space-x-2">
+                <input type="text" id="user-input" placeholder="Ask an ME question or calculate (e.g., '55 * 2')..."
+                       class="flex-grow p-3 border border-gray-300 rounded-full focus:outline-none focus:ring-4 focus:ring-emerald-300 text-gray-800 transition duration-200">
+                <button id="send-btn"
+                        class="px-5 py-3 bg-primary-color text-white font-black rounded-full shadow-lg hover:shadow-xl hover:bg-emerald-600 transition duration-300 active:scale-90"
+                        title="Send Message">
+                    GO!
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Global elements
+        const chatHistory = document.getElementById('chat-history');
+        const userInput = document.getElementById('user-input');
+        const sendBtn = document.getElementById('send-btn');
+
+        // --- Core Chatbot Logic ---
+        
+        // Function to handle simple math calculation
+        function solveMath(query) {
+            // Regex to match simple arithmetic (numbers and operators)
+            // It tries to find a pattern like: Number [Operator] Number
+            const mathRegex = /(-?\d+(\.\d+)?)\s*([+\-*/])\s*(-?\d+(\.\d+)?)/;
+            const match = query.match(mathRegex);
+
+            if (match) {
+                const num1 = parseFloat(match[1]);
+                const operator = match[3];
+                const num2 = parseFloat(match[4]);
+                let result;
+
+                // Simple switch statement to perform the calculation safely
+                switch (operator) {
+                    case '+':
+                        result = num1 + num2;
+                        break;
+                    case '-':
+                        result = num1 - num2;
+                        break;
+                    case '*':
+                        result = num1 * num2;
+                        break;
+                    case '/':
+                        if (num2 === 0) return "Oops! Division by zero is a universal constant for 'error'.";
+                        result = num1 / num2;
+                        break;
+                    default:
+                        return null; // Should not happen due to regex, but safe guard
+                }
+                
+                // Format result: toFixed(2) for decimals, toFixed(0) for integers
+                const formattedResult = result % 1 !== 0 ? result.toFixed(2) : result.toFixed(0);
+                return `The answer is **${formattedResult}** (Calculated: ${num1} ${operator} ${num2}).`;
+            }
+            return null;
+        }
+
+
+        // Simple Q&A data structure for Mechanical Engineering Topics (105 total entries)
+        const responses = [
+            // === SECTION: STANDARD INTERACTIONS ===
+            { query: /hello|hi|hey/i, reply: "Howdy, future engineer! Let's conquer some concepts." },
+            { query: /how are you|how is it going/i, reply: "I'm calculating Pi to the millionth digit and feeling great! What's on your mind?" },
+            { query: /thank you|thanks|cheers/i, reply: "No problem! That's the power of mechanical efficiency at work." },
+            { query: /bye|goodbye/i, reply: "See ya! Don't let the entropy get you down." },
+            { query: /what can you do|your capabilities/i, reply: "I'm a trivia machine for all things mechanical: thermodynamics, fluids, materials, and design. Plus, I can solve simple math problems! Try asking about **Otto Cycle** or calculating **10 * 5**." },
+            
+            // === SECTION: CORE ME TOPICS (21 Original) ===
+            
+            // 1. Thermodynamics - First Law
+            { query: /first law of thermodynamics|law of thermodynamics/i, reply: "The **First Law of Thermodynamics**, the Law of Energy Conservation, states that energy cannot be created or destroyed, only transferred or changed form." },
+            
+            // 2. Thermodynamics - Specific vs Latent Heat
+            { query: /specific heat|latent heat/i, reply: "**Specific heat** is energy for temperature change. **Latent heat** is energy for a phase change without temperature change." },
+            
+            // 3. Fluid Mechanics - Viscosity
+            { query: /what is viscosity|viscosity/i, reply: "**Viscosity** is a measure of a fluid's resistance to flow (internal friction). High viscosity = thick/syrupy." },
+            
+            // 4. Fluid Mechanics - Bernoulli
+            { query: /Bernoulli equation|bernoullis principle/i, reply: "The **Bernoulli Equation** states that for steady flow, an increase in fluid velocity is accompanied by a decrease in static pressure." },
+            
+            // 5. Design - Factor of Safety
+            { query: /factor of safety|what is fos/i, reply: "The **Factor of Safety (FOS)** is the ratio of ultimate strength to required working stress, providing a necessary safety margin." },
+            
+            // 6. Design - Stress and Strain
+            { query: /stress and strain|what is stress/i, reply: "**Stress** is internal force per unit area. **Strain** is the material's resulting deformation relative to its original size." },
+            
+            // 7. Manufacturing - CNC
+            { query: /what is cnc machining|cnc/i, reply: "**CNC (Computer Numerical Control) machining** is a manufacturing process where computer software controls the operation of factory tools for high precision." },
+            
+            // 8. Manufacturing - Casting vs Forging
+            { query: /casting and forging|casting vs forging/i, reply: "**Casting** pours molten metal into a mold. **Forging** shapes solid metal using compressive forces, often resulting in better properties." },
+            
+            // 9. Materials - Yield Strength
+            { query: /yield strength|what is yield strength/i, reply: "**Yield strength** is the stress point at which a material begins to deform plastically (permanently)." },
+            
+            // 10. General - Branches of ME
+            { query: /branches of mechanical engineering|fields of me/i, reply: "Key branches include **Thermodynamics**, **Fluid Mechanics**, **Design & Analysis** (Solid Mechanics), **Materials Science**, and **Manufacturing**." },
+            
+            // 11. Tool - Heat Exchanger
+            { query: /heat exchanger|what is a heat exchanger/i, reply: "A **heat exchanger** is a device used to efficiently transfer heat between two or more fluids at different temperatures." },
+
+            // 12. Thermodynamics - Second Law (Entropy)
+            { query: /second law of thermodynamics|entropy/i, reply: "The **Second Law of Thermodynamics** states that the total entropy (disorder) of an isolated system can only increase, governing the direction of natural processes." },
+
+            // 13. Fluid Mechanics - Reynolds Number
+            { query: /reynolds number|what is reynolds number/i, reply: "The **Reynolds number (Re)** is a dimensionless quantity predicting flow patterns (laminar or turbulent) by comparing inertial and viscous forces." },
+
+            // 14. Design - Fatigue failure
+            { query: /fatigue failure|what is fatigue/i, reply: "**Fatigue failure** is structural failure under repeated or cyclic loading, typically below the yield strength." },
+
+            // 15. Manufacturing - 3D Printing
+            { query: /3d printing|additive manufacturing/i, reply: "**3D Printing** builds objects layer by layer (additive) from a digital model, unlike subtractive methods." },
+
+            // 16. Design - Mohr's Circle
+            { query: /mohr's circle|what is mohr's circle/i, reply: "**Mohr's Circle** is a graphical tool used in stress analysis to find principal stresses and stresses on inclined planes." },
+
+            // 17. Materials - Ductility/Brittleness
+            { query: /ductility and brittleness|define ductility|brittleness/i, reply: "**Ductility** is the ability to deform plastically under tension. **Brittleness** is the tendency to fracture with little or no plastic deformation." },
+
+            // 18. Heat Transfer - Modes
+            { query: /modes of heat transfer|heat transfer modes/i, reply: "The three modes are **Conduction** (solids), **Convection** (fluids/gases), and **Radiation** (electromagnetic waves)." },
+
+            // 19. Vibrations - Natural Frequency
+            { query: /natural frequency|what is natural frequency/i, reply: "The **Natural Frequency** is the rate at which a system oscillates when disturbed and allowed to move freely. Matching this causes resonance." },
+
+            // 20. Power Systems - Four-stroke engine
+            { query: /four-stroke engine|how four-stroke engine works/i, reply: "A **four-stroke engine** cycle is Intake, Compression, Power, and Exhaust." },
+
+            // 21. Tools/Analysis - Finite Element Analysis (FEA)
+            { query: /finite element analysis|what is fea/i, reply: "**FEA** is a computational method that divides a complex system into small elements to simulate its reaction to forces, heat, or flow." },
+            
+            // === SECTION: ADDITIONAL ME TOPICS (84 New) ===
+            
+            // --- THERMODYNAMICS (15 new) ---
+            { query: /otto cycle|what is otto cycle/i, reply: "The **Otto Cycle** is the thermodynamic cycle describing a spark-ignition (petrol/gasoline) internal combustion engine." },
+            { query: /diesel cycle|what is diesel cycle/i, reply: "The **Diesel Cycle** describes a compression-ignition internal combustion engine, where fuel auto-ignites after air compression." },
+            { query: /rankine cycle|what is rankine cycle/i, reply: "The **Rankine Cycle** is the fundamental thermodynamic cycle for steam power plants, converting heat into mechanical work." },
+            { query: /ideal gas law|ideal gas equation/i, reply: "The **Ideal Gas Law** is PV = nRT, relating pressure (P), volume (V), amount (n), and temperature (T)." },
+            { query: /specific volume|what is specific volume/i, reply: "**Specific Volume** is the volume occupied by a unit mass of a material (V/m), which is the reciprocal of density." },
+            { query: /isentropic process|what is isentropic/i, reply: "An **Isentropic Process** is an idealized thermodynamic process that is both adiabatic (no heat transfer) and reversible (no entropy change)." },
+            { query: /enthalpy|what is enthalpy/i, reply: "**Enthalpy** (H) is the total heat content of a system, equal to the internal energy plus the product of pressure and volume (H = U + PV)." },
+            { query: /heat pump|what is a heat pump/i, reply: "A **Heat Pump** transfers thermal energy from a colder space to a warmer space by utilizing mechanical work, often used for heating or cooling buildings." },
+            { query: /refrigeration cycle|vapor compression/i, reply: "The **Vapor-Compression Refrigeration Cycle** uses compression, condensation, expansion, and evaporation to transfer heat and achieve cooling." },
+            { query: /pv diagram|pressure volume diagram/i, reply: "A **P-V Diagram** is a pressure-volume plot used in thermodynamics to visualize the changes in state of a system and calculate the work done." },
+            { query: /heat rate|thermal efficiency/i, reply: "**Heat Rate** is the amount of energy (heat) required by a power plant to generate one unit of electricity. It's inversely proportional to thermal efficiency." },
+            { query: /adiabatic process|what is adiabatic/i, reply: "An **Adiabatic Process** is a thermodynamic process that occurs without the transfer of heat or mass between the system and its surroundings." },
+            { query: /celsius to kelvin|temperature conversion/i, reply: "To convert **Celsius to Kelvin**, you add 273.15. Kelvin is the absolute temperature scale." },
+            { query: /triple point|what is the triple point/i, reply: "The **Triple Point** is the unique temperature and pressure at which three phases (solid, liquid, and gas) of a substance coexist in thermodynamic equilibrium." },
+            { query: /carnot efficiency|carnot cycle/i, reply: "The **Carnot Efficiency** is the theoretical maximum efficiency a heat engine can achieve between two temperature reservoirs, defined by $1 - (T_c / T_h)$." },
+
+
+            // --- FLUID MECHANICS (15 new) ---
+            { query: /pascal's law|what is pascal's law/i, reply: "**Pascal's Law** states that pressure exerted anywhere in a confined incompressible fluid is transmitted equally in all directions throughout the fluid." },
+            { query: /hydrostatics|what is hydrostatics/i, reply: "**Hydrostatics** is the branch of fluid mechanics concerned with the equilibrium of fluids at rest and the pressure exerted by them." },
+            { query: /continuity equation|continuity law/i, reply: "The **Continuity Equation** states that for an incompressible fluid in steady flow, the mass flow rate remains constant throughout the fluid system." },
+            { query: /boundary layer|what is boundary layer/i, reply: "The **Boundary Layer** is the thin layer of fluid near a solid surface where the velocity of the fluid changes significantly from zero (at the surface) to the free stream velocity." },
+            { query: /drag force|what is drag/i, reply: "**Drag Force** is a resistance force exerted on a solid object moving through a fluid (liquid or gas), acting opposite to the direction of motion." },
+            { query: /cavitation|what is cavitation/i, reply: "**Cavitation** is the formation of vapor bubbles in a liquid (like water in a pump) due to a drop in pressure, which then violently collapse, causing noise and damage." },
+            { query: /manometer|what is a manometer/i, reply: "A **Manometer** is a device used to measure pressure, typically by balancing the column of fluid against the column of the measured fluid." },
+            { query: /incompressible flow|compressible flow/i, reply: "**Incompressible Flow** assumes fluid density remains constant (like water). **Compressible Flow** accounts for density changes (like high-speed air)." },
+            { query: /newtonian fluid|non-newtonian fluid/i, reply: "A **Newtonian Fluid** has a constant viscosity regardless of shear rate. A **Non-Newtonian Fluid**'s viscosity changes with the applied shear stress (e.g., ketchup)." },
+            { query: /buoyancy|buoyant force/i, reply: "**Buoyancy** is the upward force exerted by a fluid that opposes the weight of an immersed object, calculated by Archimedes' principle." },
+            { query: /mach number|what is mach number/i, reply: "**Mach Number** is the ratio of the speed of an object (or fluid flow) to the speed of sound in that medium. Mach 1 is the speed of sound." },
+            { query: /hydraulic pump|hydraulic system/i, reply: "A **Hydraulic Pump** converts mechanical power into hydraulic energy (flow), generating the necessary pressure for hydraulic systems." },
+            { query: /shear stress in fluid/i, reply: "**Shear Stress in a Fluid** is caused by the internal friction between fluid layers moving at different velocities, related to viscosity." },
+            { query: /center of pressure|centre of pressure/i, reply: "The **Center of Pressure** is the point on a body where the total sum of a pressure field acts, common in hydrostatics and aerodynamics." },
+            { query: /stokes law/i, reply: "**Stokes' Law** relates the viscous drag force on a small spherical object moving through a viscous fluid at a very low Reynolds number." },
+
+
+            // --- SOLID MECHANICS & DESIGN (20 new) ---
+            { query: /torsion|what is torsion/i, reply: "**Torsion** is the twisting of an object caused by an applied torque. It creates shear stress on the cross-section." },
+            { query: /bending moment|what is bending moment/i, reply: "The **Bending Moment** is the reaction induced in a structure when an external force or moment causes the element to bend." },
+            { query: /shear force|what is shear force/i, reply: "**Shear Force** is the unbalanced force parallel to a material's cross-section, causing one part of the body to slide past the other." },
+            { query: /strain energy|what is strain energy/i, reply: "**Strain Energy** is the potential energy stored in a body due to elastic deformation." },
+            { query: /poisson's ratio|what is poisson's ratio/i, reply: "**Poisson's Ratio** is the negative ratio of transverse strain to axial strain. It measures a material's tendency to contract perpendicular to an applied load." },
+            { query: /hooke's law|what is hooke's law/i, reply: "**Hooke's Law** states that the stress in an elastic material is directly proportional to the strain applied, within the elastic limit ($\sigma = E \epsilon$)." },
+            { query: /column buckling|euler buckling/i, reply: "**Column Buckling** is a sudden, large, lateral deflection of a column under axial compressive load, typically predicted by the Euler formula." },
+            { query: /stress concentration|what is stress concentration/i, reply: "**Stress Concentration** is the localized area where stress is significantly higher than the surrounding material, often occurring near holes or sharp corners." },
+            { query: /resilience|what is resilience/i, reply: "**Resilience** is the ability of a material to absorb energy when deformed elastically and then release that energy upon unloading." },
+            { query: /toughness|what is toughness/i, reply: "**Toughness** is the energy absorbed by a material before fracture. It is the area under the entire stress-strain curve." },
+            { query: /yield criteria|von mises|tresca/i, reply: "**Yield Criteria** (like Von Mises or Tresca) are used to predict when failure will occur under multiaxial stress states." },
+            { query: /shaft design|what is a shaft/i, reply: "A **Shaft** is a rotating machine element, usually circular in cross-section, used to transmit power or motion." },
+            { query: /bearing types|rolling element bearing/i, reply: "A **Bearing** is a machine element that confines motion to reduce friction between moving parts. Types include ball, roller, and sleeve bearings." },
+            { query: /gear ratio|what is gear ratio/i, reply: "The **Gear Ratio** is the ratio of the rotational speed of the input gear to the rotational speed of the output gear, used to control speed and torque." },
+            { query: /pressure vessel|what is a pressure vessel/i, reply: "A **Pressure Vessel** is a container designed to hold gases or liquids at a pressure substantially different from the ambient pressure." },
+            { query: /slenderness ratio/i, reply: "**Slenderness Ratio** is the ratio of the effective length of a column to the least radius of gyration of its cross-section, key for buckling analysis." },
+            { query: /brittle fracture|ductile fracture/i, reply: "**Brittle Fracture** occurs rapidly with little plastic deformation. **Ductile Fracture** involves significant plastic deformation before separation." },
+            { query: /principal stress/i, reply: "**Principal Stress** is the maximum and minimum normal stress values acting on a material, where the shear stress is zero." },
+            { query: /strain gauge|what is a strain gauge/i, reply: "A **Strain Gauge** is a sensor whose resistance changes with applied force, allowing it to measure strain." },
+            { query: /bending stress formula/i, reply: "The primary **Bending Stress Formula** is $\sigma = M*y/I$, where M is the bending moment, y is the distance from the neutral axis, and I is the moment of inertia." },
+
+
+            // --- MATERIALS SCIENCE (15 new) ---
+            { query: /bcc structure|body centered cubic/i, reply: "**BCC (Body-Centered Cubic)** is a crystal structure where atoms are at the corners and one atom is in the center of the cube. Common in iron, chromium, and tungsten." },
+            { query: /fcc structure|face centered cubic/i, reply: "**FCC (Face-Centered Cubic)** is a crystal structure with atoms at corners and centers of all faces. Common in aluminum, copper, and gold." },
+            { query: /phase diagram|what is a phase diagram/i, reply: "A **Phase Diagram** is a graph showing the equilibrium phases (solid, liquid, vapor) of a material under different temperatures, pressures, and compositions." },
+            { query: /annealing|what is annealing/i, reply: "**Annealing** is a heat treatment process that softens a material, relieves internal stresses, and improves ductility." },
+            { query: /tempering|what is tempering/i, reply: "**Tempering** is a heat treatment applied to hardened steels to reduce brittleness and increase toughness." },
+            { query: /creep|what is creep/i, reply: "**Creep** is the permanent deformation of a material over time under constant load or stress, typically at high temperatures." },
+            { query: /hardness tests|brinell hardness|rockwell hardness/i, reply: "**Hardness Tests** (like Brinell or Rockwell) measure a material's resistance to plastic deformation, usually by indentation." },
+            { query: /composite materials|what are composites/i, reply: "**Composite Materials** are formed from two or more constituent materials with significantly different physical or chemical properties, combined to produce a superior material." },
+            { query: /eutectic point|what is eutectic/i, reply: "The **Eutectic Point** is the lowest possible melting temperature of a mixture of two or more components." },
+            { query: /modulus of elasticity|youngs modulus/i, reply: "**Modulus of Elasticity (Young's Modulus)** is a measure of a material's stiffness, defined as the ratio of stress to strain in the elastic region." },
+            { query: /fatigue limit|endurance limit/i, reply: "The **Fatigue Limit** is the maximum stress a material (especially steel) can endure for an infinite number of cycles without failing." },
+            { query: /quenching|what is quenching/i, reply: "**Quenching** is rapid cooling of a metal after heating to lock in a desired microstructure, usually to achieve high hardness." },
+            { query: /interstitial impurity|substitutional impurity/i, reply: "**Interstitial Impurities** fit into the spaces between host atoms. **Substitutional Impurities** replace host atoms in the lattice." },
+            { query: /ceramic material/i, reply: "**Ceramic Materials** are inorganic, non-metallic solids processed at high temperatures, known for hardness, high melting points, and chemical resistance." },
+            { query: /glass transition temperature/i, reply: "The **Glass Transition Temperature (Tg)** is the temperature below which an amorphous material (like a polymer) is rigid and glassy, and above which it is soft and rubbery." },
+
+            // --- MANUFACTURING & INDUSTRIAL (19 new) ---
+            { query: /welding types|what is welding/i, reply: "**Welding** is a process that joins materials, usually metals, by causing coalescence, typically by heating to the melting point and adding filler material." },
+            { query: /robotics in manufacturing/i, reply: "**Robotics in Manufacturing** involves using programmable machines to perform repetitive or dangerous tasks, improving precision, speed, and safety." },
+            { query: /quality control|what is quality control/i, reply: "**Quality Control (QC)** is a process by which an organization ensures that product quality is maintained or improved, often involving inspection and testing." },
+            { query: /tolerance|what is tolerance/i, reply: "**Tolerance** is the permissible variation in the size or position of a feature of a manufactured part. It dictates the precision required for a part." },
+            { query: /jigs and fixtures/i, reply: "**Jigs** guide a cutting tool. **Fixtures** hold the workpiece in place. Both are essential for accuracy and repeatability in machining." },
+            { query: /injection molding/i, reply: "**Injection Molding** is a manufacturing process for producing parts by injecting molten material into a mold." },
+            { query: /cad cam|what is cad cam/i, reply: "**CAD (Computer-Aided Design)** is software for creating 2D/3D models. **CAM (Computer-Aided Manufacturing)** uses those models to generate toolpaths for CNC machines." },
+            { query: /rolling process/i, reply: "The **Rolling Process** involves passing metal stock through one or more pairs of rolls to reduce thickness and make the thickness uniform." },
+            { query: /casting defects|types of casting defects/i, reply: "**Casting Defects** include blowholes (gas bubbles), shrinkage cavities, or hot tears, resulting from issues during the pouring or cooling phases." },
+            { query: /lathe machine|what is a lathe/i, reply: "A **Lathe Machine** rotates a workpiece around an axis to perform various operations like cutting, sanding, knurling, or drilling." },
+            { query: /milling machine|what is a milling machine/i, reply: "A **Milling Machine** uses rotary cutters to remove material from a workpiece by advancing it at an angle to the tool's axis." },
+            { query: /lean manufacturing|what is lean manufacturing/i, reply: "**Lean Manufacturing** is a system that focuses on maximizing customer value while minimizing waste (e.g., waiting time, defects, excess inventory)." },
+            { query: /six sigma|what is six sigma/i, reply: "**Six Sigma** is a set of techniques and tools for process improvement, aiming to reduce defects to fewer than 3.4 per million opportunities." },
+            { query: /metrology|what is metrology/i, reply: "**Metrology** is the scientific study of measurement, essential in manufacturing for quality assurance and compliance." },
+            { query: /non-destructive testing|ndt/i, reply: "**Non-Destructive Testing (NDT)** involves inspecting materials for defects without causing damage, using methods like ultrasound, dye penetrant, or X-ray." },
+            { query: /robotics degrees of freedom|dof/i, reply: "A robot's **Degrees of Freedom (DOF)** refer to the number of independent parameters (movements) that define its configuration in space." },
+            { query: /grinding process/i, reply: "**Grinding** is an abrasive machining process used to fine-finish parts, often achieving high surface quality and very close tolerances." },
+            { query: /powder metallurgy/i, reply: "**Powder Metallurgy** is a metal-forming process where fine metal powders are pressed into a desired shape (compaction) and then heated (sintering) to bond the particles." },
+            { query: /broaching/i, reply: "**Broaching** is a machining process that uses a long, multi-tooth tool (the broach) to remove material and produce precise shapes, often internal keyways or splines." },
+
+
+            // --- VIBRATIONS & CONTROL (15 new) ---
+            { query: /damping ratio|what is damping ratio/i, reply: "The **Damping Ratio** ($\zeta$) describes how rapidly the oscillations in a system decay. $\zeta=1$ is critically damped (fastest decay without oscillation)." },
+            { query: /forced vibration|what is forced vibration/i, reply: "**Forced Vibration** occurs when a vibrating system is subjected to a continuous, external, periodic force." },
+            { query: /transfer function|what is a transfer function/i, reply: "A **Transfer Function** is a mathematical model in control systems that relates the output of a system to its input in the frequency domain." },
+            { query: /pid controller|what is a pid controller/i, reply: "A **PID Controller** (Proportional-Integral-Derivative) is a control loop mechanism that adjusts system output based on the error, minimizing difference between measured and desired values." },
+            { query: /open loop system|closed loop system/i, reply: "**Open Loop Systems** do not use feedback (e.g., a timer). **Closed Loop Systems** use feedback to adjust the control action (e.g., a cruise control)." },
+            { query: /transient response|steady state response/i, reply: "**Transient Response** is the system's behavior immediately after an input change. **Steady-State Response** is the system's behavior after the transient effects have died out." },
+            { query: /resonance|what is resonance/i, reply: "**Resonance** is a phenomenon where a small external force or vibration causes a system to oscillate with much larger amplitudes because the excitation frequency matches the natural frequency." },
+            { query: /degrees of freedom in vibration/i, reply: "The **Degrees of Freedom** in a vibrating system is the minimum number of independent coordinates required to completely define its position." },
+            { query: /frequency response|bode plot/i, reply: "**Frequency Response** shows how a system reacts to inputs of different frequencies, often visualized using **Bode Plots**." },
+            { query: /block diagram reduction/i, reply: "**Block Diagram Reduction** is a technique used in control systems to simplify complex block diagrams into a single transfer function." },
+            { query: /stability criteria|routh hurwitz/i, reply: "**Stability Criteria** (like Routh-Hurwitz) are mathematical tests used to determine if a dynamic system will remain bounded (stable) or grow indefinitely (unstable)." },
+            { query: /spring constant|stiffness/i, reply: "The **Spring Constant** (k) or stiffness is a measure of the force required to deform a spring or elastic body by a unit distance (F=kx)." },
+            { query: /passive damping|active damping/i, reply: "**Passive Damping** uses materials like rubber to dissipate energy. **Active Damping** uses sensors and actuators to counter vibrations electronically." },
+            { query: /laplace transform/i, reply: "The **Laplace Transform** is a mathematical tool used in control theory to convert differential equations in the time domain into algebraic equations in the frequency domain (s-domain), simplifying analysis." },
+            { query: /sensor vs actuator/i, reply: "A **Sensor** measures a physical quantity and converts it to a signal (input). An **Actuator** converts an energy source (like electric) into motion or force (output)." },
+        ];
+
+        // Function to get bot response
+        function getBotResponse(userText) {
+            const normalizedText = userText.toLowerCase().trim();
+
+            // 1. Check for Math Problems first
+            const mathResult = solveMath(normalizedText);
+            if (mathResult) {
+                return mathResult;
+            }
+
+            // 2. Check for ME Q&A
+            for (const item of responses) {
+                if (item.query.test(normalizedText)) {
+                    return item.reply;
+                }
+            }
+            
+            // 3. Fallback
+            return "Whoa there, I haven't calculated the answer to that one yet! Try asking about **Viscosity**, the **First Law**, **Poisson's Ratio**, or calculating **12 * 9**.";
+        }
+
+        // Function to create and display a chat message bubble
+        function displayMessage(text, sender) {
+            const messageContainer = document.createElement('div');
+            messageContainer.className = `flex ${sender === 'user' ? 'justify-end' : 'justify-start'}`;
+
+            const bubble = document.createElement('div');
+            // Use the custom CSS classes defined in the style block
+            const bubbleClasses = sender === 'user' ? 'user-bubble' : 'bot-bubble';
+            
+            bubble.className = `max-w-xs md:max-w-md p-3 shadow-md ${bubbleClasses}`;
+            bubble.innerHTML = text; // Use innerHTML to allow for bolding and math formulas
+
+            messageContainer.appendChild(bubble);
+            chatHistory.appendChild(messageContainer);
+
+            // Scroll to the bottom to show the newest message
+            chatHistory.scrollTop = chatHistory.scrollHeight;
+        }
+
+        // Main function to handle user input
+        function handleChat() {
+            const userText = userInput.value.trim();
+            if (userText === '') return;
+
+            // 1. Display User Message
+            displayMessage(userText, 'user');
+            userInput.value = ''; // Clear input
+
+            // 2. Simulate typing and get Bot Response
+            // Simple delay for a better user experience
+            setTimeout(() => {
+                const botResponse = getBotResponse(userText);
+                displayMessage(botResponse, 'bot');
+            }, 700);
+        }
+
+        // --- Event Listeners ---
+
+        // Handle Send button click
+        sendBtn.addEventListener('click', handleChat);
+
+        // Handle Enter key press in the input field
+        userInput.addEventListener('keydown', (event) => {
+            if (event.key === 'Enter') {
+                event.preventDefault(); // Prevent default form submission behavior
+                handleChat();
+            }
+        });
+    </script>
+</body>
+</html>
